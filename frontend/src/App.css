@@ -182,3 +182,284 @@
     border-right-color: var(--border);
   }
 }
+
+.formulation-properties {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 16px 0 24px;
+}
+
+.property-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: #242438;
+  border: 1px solid #44445c;
+  border-radius: 10px;
+  text-align: left;
+  color: #ffffff;
+}
+
+.property-item strong {
+  font-size: 13px;
+  color: #b8b8d0;
+}
+
+.property-item span {
+  font-size: 17px;
+  font-weight: 600;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.formulation-card table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  background: #242438;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.formulation-card th,
+.formulation-card td {
+  padding: 14px 18px;
+  text-align: left;
+  border-bottom: 1px solid #44445c;
+}
+
+.formulation-card th {
+  background: #303047;
+  color: #c7c7e5;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.formulation-card td {
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.formulation-card tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.formulation-card tbody tr:hover {
+  background: #343450;
+}
+
+.formulation-card {
+  width: 100%;
+  max-width: 850px;
+  margin: 32px auto;
+  padding: 28px;
+  box-sizing: border-box;
+  background: #191928;
+  border: 1px solid #343450;
+  border-radius: 16px;
+  color: #ffffff;
+  text-align: left;
+}
+
+.formulation-card h2 {
+  margin: 0 0 24px;
+  font-size: 26px;
+}
+
+.formulation-card h3 {
+  margin: 28px 0 16px; 
+  font-size: 19px;
+  color: #e5e5ff;
+}
+
+.formulation-card p {
+  margin: 10px 0;
+  line-height: 1.6;
+  color: #d1d1e0;
+}
+
+@media (max_width: 600px) {
+  .formulation_card {
+    padding: 16px;
+    margin: 16px auto;
+  }
+
+  .formulation-card h2 {
+    font-size: 22px;
+  }
+}
+
+.formulation-selection {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px;
+  padding: 10px 12px;
+  background: #242438;
+  border: 1px solid #44445c;
+  border-radius: 10px;
+}
+
+.formulation-selection button {
+  padding: 7px 12px;
+}
+
+.formulation-comparison {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 380px), 1fr)
+  );
+  gap: 20px;
+  align-items: start;
+  width: 100%;
+  max-width: 1200px;
+  margin: 24px auto;
+}
+
+.comparison-panel {
+  min-width: 0;
+}
+
+.comparison-panel .formulation-card {
+  margin: 16px auto;
+}
+
+/* Align the two formulation comparison panels */
+
+.formulation-comparison {
+  display: grid;
+  grid-template-columns: repeat(
+    2,
+    minmax(0, 1fr)
+  );
+  gap: 20px;
+  align-items: start;
+}
+
+.comparison-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.comparison-panel > h3 {
+  min-height: 32px;
+  margin: 0 0 12px;
+  text-align: center;
+}
+
+/* Reserve the same space for controls in both panels */
+.comparison-panel > button {
+  align-self: center;
+  margin-bottom: 12px;
+}
+
+/* Keep formulation cards aligned regardless of controls */
+.comparison-panel  .formulation-card {
+  margin-top: 0;
+}
+
+@media (max-width: 800px) {
+  .formulation-comparison {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ingredient-comparison {
+  width: 100%;
+  max-width: 1200px;
+  margin: 32px auto;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #191928;
+  border: 1px solid #343450;
+  border-radius: 16px;
+  color: #ffffff;
+  text-align: left;
+}
+
+.ingredient-comparison table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.ingredient-comparison th,
+.ingredient-comparison td {
+  padding: 12px;
+  border-bottom: 1px solid #44445c;
+  text-align: left;
+}
+
+.ingredient-comparison th {
+  background: #303047;
+  color: #c7c7e5;
+}
+
+.ingredient-comparison td {
+  color: #ffffff;
+}
+
+.ingredient-comparison tbody tr:hover {
+  background: #343450;
+}
+
+@media (max-width: 600px) {
+  .ingredient-comparison {
+    overflow-x: auto;
+    padding: 16px;
+  }
+
+  .ingredient-comparison table {
+    min-width: 600px;
+  }
+}
+
+.comparison-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.comparison-summary p {
+  margin: 0;
+  padding: 16px;
+  background: #242438;
+  border: 1px solid #44445c;
+  border-radius: 10px;
+  color: #e5e5f5;
+}
+
+@media (max-width: 600px) {
+  .comparison-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+.comparison-chart {
+  margin: 28px 0;
+  padding: 20px;
+  background: #242438;
+  border: 1px solid #44445c;
+  border-radius: 12px;
+}
+
+.comparison-chart h3 {
+  margin-top: 0;
+  color: #ffffff;
+}
+
+.comparison-chart p {
+  color: #c7c7e5;
+  font-size: 14px;
+}
+
+.chart-container {
+  width: 100%;
+  height: 380px;
+  min-width: 0;
+}

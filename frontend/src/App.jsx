@@ -1,155 +1,187 @@
 import { useState } from 'react'
 import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 import FormulationCard from './FormulationCard'
 import formulations from './data/formulations.json'
+import FormulationComparison from './FormulationComparison'
 
 function App() {
-  const [count, setCount] = useState(0)
-  const [selectedId, setSelectedId] = useState(formulations[0]?.ID ?? null)
+  const [selectedId, setSelectedId] = useState(
+    formulations.find(formulation => formulation.Stability_Test === true)?.ID ?? null
+  )
+  const [comparisonId, setComparisonId] = useState(null)
   const [showTestedOnly, setShowTestedOnly] = useState(true)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [currentPage, setCurrentPage] = useState(1)
   const testedFormulations = formulations.filter(
     formulation => formulation.Stability_Test === true
   )
-  const visibleFormulations = showTestedOnly ? testedFormulations : formulations 
-  const selectedFormulation = visibleFormulations.find(formulation => formulation.ID === selectedId)
+  const filteredByStability = showTestedOnly
+    ? testedFormulations
+    : formulations
+
+  const visibleFormulations = filteredByStability.filter(formulation =>
+    String(formulation.ID)
+      .toLowerCase()
+      .includes(searchQuery.trim().toLowerCase())
+  )
+  const formulationCount = visibleFormulations.length
+  const displayLimit = 5
+  const totalPages = Math.ceil(formulationCount / displayLimit)
+  const startIndex = (currentPage - 1) * displayLimit
+  const endIndex = startIndex + displayLimit
+  const paginatedFormulations = visibleFormulations.slice(startIndex, endIndex)
+  const selectedFormulation = visibleFormulations.find(
+    formulation => formulation.ID === selectedId
+  ) ?? visibleFormulations[0] ?? null
 
 
   return (
     <>
       <section id="center">
         <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+          <img 
+            src={heroImg}
+            className="base"
+            width="170"
+            height="179"
+            alt="Emulixa"
+          />
         </div>
         <div>
           <h1>Welcome to Emulixa</h1>
+
+          <input
+            type="text"
+            placeholder="Search by formulation ID..."
+            value={searchQuery}
+            onChange={(event) => {
+              setSearchQuery(event.target.value)
+              setCurrentPage(1)
+            }}
+          />
+
           <button onClick={() => {
             setShowTestedOnly(false)
-            setSelectedId(null)}}>
+            setSelectedId(formulations[0]?.ID ?? null)
+            setCurrentPage(1)
+          }}>
             All Formulations 
           </button>
 
-          <button onClick={() => {setShowTestedOnly(true) 
-           setSelectedId(null)}}>
+          <button onClick={() => {
+            setShowTestedOnly(true) 
+            setSelectedId(
+              formulations.find(formulation => formulation.Stability_Test === true)?.ID ?? null
+              )
+              setCurrentPage(1)
+              }}>
             Tested Only 
           </button>
-          {visibleFormulations.slice(0, 5).map(formulation => (
-            <button
-              key ={formulation.ID}
-              onClick={() => setSelectedId(formulation.ID)}
-            >
-              Select Formulation {formulation.ID}
-            </button>
-          ))}
-         {selectedFormulation && (
-           <FormulationCard
-             id={selectedFormulation.ID}
-             turbidity={selectedFormulation.Turbidity_NTU}
-             viscosity={selectedFormulation.Viscosity}
-            />
-         )}
           <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+            Displaying {Math.min(displayLimit, formulationCount)} of {formulationCount} matching formulations
           </p>
+          {formulationCount === 0 && (
+            <p>
+              No formulations match the current filter.
+              Try selecting All Formulations.
+            </p>
+          )}
+          {paginatedFormulations.map(formulation => (
+            <div
+              key={formulation.ID}
+              className="formulation-selection"
+            >
+              <span>Formulation #{formulation.ID}</span>
+
+              <button 
+                onClick={() => setSelectedId(formulation.ID)}
+              >
+                View 
+              </button>
+
+              <button
+                onClick={() => setComparisonId(formulation.ID)}
+                disabled={formulation.ID === selectedFormulation?.ID}
+              >
+                Compare
+              </button>
+            </div>
+          ))}
+          {totalPages > 0 && (
+          <div>
+            <button
+              onClick={() => setCurrentPage(page => page - 1)}
+              disabled={currentPage === 1}
+            >
+              Previous
+            </button>
+
+            <span>
+              Page {currentPage} of {totalPages}
+            </span>
+
+            <button
+              onClick={() => setCurrentPage(page => page + 1)}
+              disabled={currentPage >= totalPages}
+            >
+              Next 
+            </button>
+          </div>
+        )}
+        <div className="formulation-comparison">
+          {selectedFormulation && (
+            <div className="comparison-panel">
+              <h3>Primary Formulation</h3>
+              <FormulationCard formulation={selectedFormulation} />
+            </div>
+          )}
+
+          {comparisonId !== null && (
+            <div className="comparison-panel">
+              <h3>Comparison Formulation</h3>
+
+              {(() => {
+                const comparisonFormulation = formulations.find(
+                  formulation => formulation.ID === comparisonId 
+                )
+
+                return comparisonFormulation ? (
+                  <> 
+                    <FormulationCard formulation={comparisonFormulation} />
+
+                    <button 
+                      onClick={() => setComparisonId(null)}
+                      className="remove-comparison"
+                    >
+                      Remove comparison 
+                    </button>
+                  </>
+                ) : (
+                  <p>Comparison formulation not found.</p>
+                )
+              })()}
+          </div> 
+         )}
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
+
+        {selectedFormulation &&
+          comparisonId !== null &&
+          comparisonId !== selectedFormulation.ID &&
+          (() => {
+            const comparisonFormulation = formulations.find(
+              formulation => formulation.ID === comparisonId 
+            );
+
+            return comparisonFormulation ? (
+              <FormulationComparison
+                primary={selectedFormulation}
+                comparison={comparisonFormulation}
+              />
+            ) : null;
+          })()}
+        </div>
       </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
     </>
   )
 }
