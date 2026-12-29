@@ -4,8 +4,9 @@ import './App.css'
 import FormulationCard from './FormulationCard'
 import formulations from './data/formulations.json'
 import FormulationComparison from './FormulationComparison'
+import FucoPolWorkspace from './fucopol/FucoPolWorkspace'
 
-function App() {
+function ShampooWorkspace() {
   const [selectedId, setSelectedId] = useState(
     formulations.find(formulation => formulation.Stability_Test === true)?.ID ?? null
   )
@@ -182,6 +183,24 @@ function App() {
           })()}
         </div>
       </section>
+    </>
+  )
+}
+
+function App() {
+  const [workspace, setWorkspace] = useState('shampoo')
+
+  return (
+    <>
+      <nav className="dataset-nav" aria-label="Dataset workspace">
+        <button type="button" aria-pressed={workspace === 'shampoo'} onClick={() => setWorkspace('shampoo')}>
+          Shampoo prototype
+        </button>
+        <button type="button" aria-pressed={workspace === 'fucopol'} onClick={() => setWorkspace('fucopol')}>
+          Emulsion case study
+        </button>
+      </nav>
+      {workspace === 'shampoo' ? <ShampooWorkspace /> : <FucoPolWorkspace />}
     </>
   )
 }

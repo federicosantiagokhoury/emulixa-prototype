@@ -1,0 +1,70 @@
+.dataset-nav {
+  display:flex; justify-content:center; flex-wrap:wrap; gap:8px;
+  padding:12px; border-bottom:1px solid var(--border);
+}
+.dataset-nav button {
+  font:inherit; font-size:14px; padding:8px 15px;
+  border:1px solid var(--border); border-radius:7px; color:var(--text-h);
+  background:var(--bg); cursor:pointer;
+}
+.dataset-nav button[aria-pressed="true"] { background:var(--accent-bg);border-color:var(--accent-border);color:var(--text-h); }
+.fu-workspace {
+  color-scheme:light; width:100%;box-sizing:border-box;text-align:left;
+  color:#263e43;background:#f1f5f4;padding:30px 24px 50px;line-height:1.55;
+  font-size:15px;
+}
+.fu-workspace * { box-sizing:border-box }
+.fu-workspace header { padding:0 0 18px }
+.fu-workspace h1 { margin:0 0 6px; font-size:34px;color:#153b3c;line-height:1.2;letter-spacing:-.7px;font-weight:700 }
+.fu-workspace h2 { margin:0 0 12px;font-size:22px;color:#153b3c;font-weight:650 }
+.fu-workspace h3 { color:#253e43;font-size:17px;margin:20px 0 8px }
+.fu-workspace p { margin:5px 0 12px }
+.fu-panel { border:1px solid #d6e1df;background:white;padding:22px;border-radius:10px;margin:14px 0; }
+.fu-workspace label { display:block;font-weight:600;margin:12px 0 8px }
+.fu-workspace input[type=file] { width:100%;font:inherit;max-width:100%;background:#f4f8f7;padding:11px;border:1px solid #cddbd8;border-radius:6px; }
+.fu-workspace button,.fu-workspace select { padding:9px 13px;font:inherit;border:1px solid #aebfbc;border-radius:6px;color:#234744;background:white }
+.fu-workspace button { cursor:pointer;font-weight:600 }
+.fu-workspace button:disabled { opacity:.45;cursor:not-allowed }
+.fu-workspace .fu-primary { color:white;background:#156d65;border-color:#156d65; }
+.fu-workspace button:focus-visible,.fu-workspace select:focus-visible,.fu-workspace summary:focus-visible { outline:3px solid #50b4a8;outline-offset:2px }
+.fu-file-list { display:flex;flex-direction:column;gap:3px;padding:10px 0;color:#4b6767;font-size:14px }
+.fu-actions { display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 }
+.fu-title-row { display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between }
+.fu-findings { padding:12px 14px;border-left:3px solid #667f7c;background:#f4f7f6;margin:12px 0;border-radius:4px; }
+.fu-findings h3 { margin:0 0 10px }
+.fu-findings p { overflow-wrap:anywhere }
+.fu-findings.error,.fu-error { background:#fff0ee;border-color:#c45748;color:#842d20 }
+.fu-error { border-left:4px solid #c45748;padding:14px; }
+.fu-findings.review,.fu-review { background:#faf5e7;border-left:3px solid #b78a3b;padding:14px;margin-top:12px }
+.fu-review ul { padding-left:20px;margin:8px 0 0 }
+.fu-review li { margin:5px 0 }
+.fu-counts { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 18px }
+.fu-counts > div { background:#e9f4f0;padding:12px;display:flex;flex-direction:column;border-radius:6px;font-size:14px }
+.fu-counts strong { font-size:22px;color:#153b3c }
+.fu-scroll { overflow-x:auto;max-width:100% }
+.fu-workspace table { width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 14px }
+.fu-workspace td,.fu-workspace th { border-bottom:1px solid #dbe4e2;padding:9px;text-align:left;vertical-align:top; }
+.fu-workspace th { background:#edf4f2;color:#334f50; }
+.fu-num { font-variant-numeric:tabular-nums;white-space:nowrap }
+.fu-evidence { margin:5px 0;font-size:13px; }
+.fu-evidence summary { color:#14645e;cursor:pointer;font-weight:600;min-width:96px }
+.fu-source-row { display:flex;flex-direction:column;gap:4px;background:#f4f8f7;border:1px solid #dbe4e2;border-radius:5px;padding:10px;margin:6px 0;overflow-wrap:anywhere; }
+.fu-source-row dl { margin:4px 0; }
+.fu-source-row dl>div { display:grid;grid-template-columns:minmax(95px,1fr) 1fr;gap:8px; }
+.fu-source-row dt { color:#566e70 }
+.fu-source-row dd { margin:0;overflow-wrap:anywhere }
+.fu-two { display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0; }
+.fu-outcome { border:1px solid #d6e1df;background:#f7faf9;padding:15px;border-radius:7px; }
+.fu-outcome h3 { margin-top:0 }
+.fu-outcome p span,.fu-outcome p strong { display:block }
+.fu-method { color:#51676a;font-size:14px;overflow-wrap:anywhere }
+.fu-selection select { display:block;width:100%;margin-top:6px; }
+.fu-chart { height:300px;width:100%;margin:14px 0 28px; }
+.fu-workspace a { color:#126a63 }
+@media(max-width:700px) {
+  .fu-workspace {padding:18px 10px 35px}
+  .fu-panel{padding:15px}
+  .fu-two{grid-template-columns:1fr}
+  .fu-counts{grid-template-columns:1fr}
+  .fu-workspace table{min-width:500px}
+}
