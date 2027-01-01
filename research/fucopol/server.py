@@ -45,6 +45,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(403,{"error":"Origin not allowed"}); return
         if self.headers.get_content_type()!="application/json":
             self._send(415,{"error":"Content-Type must be application/json"}); return
+        if self.path == "/ingest":
+            DATASETS.clear()  # A new import attempt invalidates the previous dataset.
         try:
             n=int(self.headers.get("Content-Length","0"))
             if n<=0 or n>MAX_BYTES: raise ValueError("Invalid or oversized request")
@@ -55,14 +57,13 @@ class Handler(BaseHTTPRequestHandler):
                 if result["dataset"] is None:
                     self._send(422,result); return
                 dataset=result["dataset"]
-                # Local demo retains the latest valid import only; invalid input never replaces it.
-                DATASETS.clear()
+                # Local demo retains only the current successfully imported dataset.
                 DATASETS[dataset["dataset_id"]]=dataset
                 self._send(200,result)
             elif self.path in ("/compare","/report"):
                 dataset_id=body.get("dataset_id")
                 if not isinstance(dataset_id,str) or dataset_id not in DATASETS:
-                    self._send(404,{"error":"Ingest this dataset first; server stores the latest successful import only."}); return
+                    self._send(404,{"error":"Ingest this dataset first; server stores the current successful import only; rejected uploads clear it."}); return
                 dataset=DATASETS[dataset_id]
                 a,b=body.get("reference_id"),body.get("comparator_id")
                 if not isinstance(a,str) or not isinstance(b,str): raise ValueError("Two formulation IDs required")

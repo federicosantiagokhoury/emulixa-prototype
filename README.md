@@ -125,11 +125,11 @@ experimental stability outcome.
   not replace experimental validation or scientific judgement.
 
 
-## FucoPol integration preview (29 December 2026)
+## FucoPol integrated demonstration (1 January 2027)
 
 A separate, scope-limited emulsion evidence workspace coexists with the original
-shampoo prototype. The interface is a functional engineering preview for
-integration with YA's final designs; it is not a production laboratory service.
+shampoo prototype. The interface follows YA's supplied customer journey and connects to the
+functional Python service; it is not a production laboratory service.
 
 Run in two terminals from the repository root:
 
@@ -146,18 +146,22 @@ npm ci
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Open the displayed frontend URL and choose **Emulsion case study**. Use the
-bundled study files or upload the three CSVs in research/fucopol/data/. Validate,
-choose formulations D and A or D and F, compare, generate the traceable report
-and download HTML or JSON. The HTML includes linked original row/field evidence.
-Changed inputs are treated as unverified; scientific comparisons requiring
+Open the displayed frontend URL. From Home choose **Open emulsions**. Use the
+bundled study files or upload the three CSVs in research/fucopol/data/. Select
+**Check files**, review the findings, then **Continue** and **Open library**.
+Choose formulations D and A or D and F, compare, create the report, and open
+**Where this came from** or download HTML/JSON. The HTML includes linked original
+rows with referenced field names. The original shampoo prototype is available
+from Home.
+Equivalent numeric formatting is accepted; changed values are treated as unverified; scientific comparisons requiring
 confirmed protocols are withheld; no arbitrary dataset mapping or ML is enabled.
 
-Read research/fucopol/CONTRACT.md for the API contract and research/fucopol/SOURCE.md
+Read research/fucopol/YA_INTEGRATION.md for the handoff and acceptance checks,
+research/fucopol/CONTRACT.md for the API contract and research/fucopol/SOURCE.md
 for the published data attribution and limitations. The backend accepts this
 specific three-file schema. The ML module and shampoo data remain untouched.
-The service listens only on localhost and retains only the latest successful
-import in memory. On Windows use `py -3 server.py` if applicable.
+The service listens only on localhost and retains the current import in memory;
+a rejected import clears the previous dataset. On Windows use `py -3 server.py` if applicable.
 
 ```bash
 # From the repo root

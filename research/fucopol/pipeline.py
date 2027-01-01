@@ -8,6 +8,7 @@ import hashlib
 import io
 import json
 import math
+from decimal import Decimal, InvalidOperation
 
 ROOT = Path(__file__).resolve().parent
 INGREDIENTS = ("fucopol", "sepigel_305", "glycerin", "methyl_paraben", "tea",
@@ -45,6 +46,44 @@ def bundled_files():
 def canonical_text(s):
     return s.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
 
+# Compare parsed values, not CSV formatting. Preserve the actual uploaded text
+# for hashes and row evidence, even when the values match the study.
+NUMERIC_COLUMNS = set(COMPOSITION_FIELDS) | {
+    "endpoint_day", "day", "viscosity_pa_s", "g_prime_pa", "g_double_prime_pa", "e24_pct"
+}
+
+def semantic_rows(text, fields):
+    reader = csv.DictReader(io.StringIO(text), strict=True)
+    if reader.fieldnames is None or len(reader.fieldnames) != len(fields) or set(reader.fieldnames) != set(fields):
+        raise ValueError("Invalid CSV header")
+    normalized = []
+    for row in reader:
+        if None in row or any(v is None for v in row.values()):
+            raise ValueError("Invalid CSV row")
+        values = []
+        for field in fields:
+            raw = row[field]
+            if field in NUMERIC_COLUMNS:
+                if not raw.strip():
+                    values.append(None)
+                else:
+                    v = Decimal(raw.strip())
+                    if not v.is_finite():
+                        raise ValueError("Non-finite number")
+                    values.append(v)
+            else:
+                values.append(raw if field == "source" else raw.strip())
+        normalized.append(tuple(values))
+    # Keep multiplicity; never drop repeated experimental observations.
+    from collections import Counter
+    return Counter(normalized)
+
+def values_match(files, original):
+    try:
+        return all(semantic_rows(files[k], SCHEMAS[k]) == semantic_rows(original[k], SCHEMAS[k]) for k in SCHEMAS)
+    except (csv.Error, ValueError, InvalidOperation):
+        return False
+
 def digest(s):
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
 
@@ -77,7 +116,7 @@ def ingest(files):
         return result()
     files = {k:canonical_text(v) for k,v in files.items()}
     original = {k:canonical_text(v) for k,v in bundled_files().items()}
-    source_exact = files == original
+    source_exact = values_match(files, original)
     revision = digest(json.dumps(files, sort_keys=True, ensure_ascii=False))
     dataset_id = "fucopol-" + revision[:16]
     rows = {}
@@ -213,9 +252,9 @@ def ingest(files):
             "viscosity_shear_rate_s_inv":0.1 if source_exact else None,
             "centrifugation":{"outcome":choice(row,eid,"centrifugation_result",("pass","fail","not_reported")),"evidence_refs":[ref(eid,"centrifugation_result")]},
             "evidence_refs":[ref(eid)]})
-    if source_exact:
-        issue("review","temperature_ambiguous",TEMPERATURE_NOTE,[r for f in forms.values() for m in f["measurements"] for r in m["evidence_refs"]])
-        issue("review","replication_unknown","Independent batch IDs/raw replicate distributions are unavailable. Repeated screening compositions retained; timepoints are not independent batches.",[r for s in screening for r in s["evidence_refs"]])
+    temperature = TEMPERATURE_NOTE if source_exact else "The bundled study has an unresolved temperature ambiguity; edited files have no verified measurement or storage temperature. Confirm the protocol."
+    issue("review","temperature_ambiguous",temperature,[r for f in forms.values() for m in f["measurements"] for r in m["evidence_refs"]])
+    issue("review","replication_unknown","Independent batch IDs/raw replicate distributions are unavailable. Repeated screening compositions retained; timepoints are not independent batches.",[r for s in screening for r in s["evidence_refs"]])
     issue("info","separate_stages","Screening and characterisation are separate experimental stages; no pooling of measurements.")
     issue("info","calculated_water","Water calculated as balance to 100 wt%; not an independent measurement.")
     if any(x["severity"]=="error" for x in issues):
@@ -318,6 +357,14 @@ def report(dataset,reference_id,comparator_id):
         p["decision_prompt"]={"text":"Repeat D and F as independent batches, then consider testing 3.25 wt% stearic acid (with balancing water) if feasible. Compare viscosity and centrifugation at agreed storage times; measure droplet-size evolution if available. This midpoint is a proposed condition, not a prediction.",
                               "basis":"case-specific human-authored hypothesis, not generated optimisation",
                               "evidence_refs":c["changed_ingredients"][0]["evidence_refs"]+c["comparability"]["evidence_refs"]}
+    # Context from all characterised formulations is available to the report,
+    # not only the selected pair or passing candidates.
+    p["historical_context"] = [{
+        "formulation_id": f["formulation_id"], "emulsion_type": f["emulsion_type"],
+        "composition_wt_pct": f["composition_wt_pct"],
+        "ordinary_storage": f["ordinary_storage"], "centrifugation": f["centrifugation"],
+        "evidence_refs": f["evidence_refs"]
+    } for f in dataset["formulations"]]
     p["evidence"]={eid:dataset["evidence"][eid] for eid in sorted(set(_refs(p)))}
     return p
 

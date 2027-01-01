@@ -36,7 +36,8 @@ row is not an independent batch or an experimental replicate by default.
 Start `python3 server.py` (Windows: `py -3 server.py`).
 Base URL: `http://127.0.0.1:8765`. Default dev CORS supports ports 3000 and 5173
 on localhost/127.0.0.1; set EMULIXA_DEV_ORIGINS to additional local development
-origins if needed. The backend retains a single valid dataset in memory.
+origins if needed. The backend retains the current valid dataset in memory. A new import attempt
+clears it; after rejection the old dataset ID cannot be used.
 
 | Request | Body | Response |
 | --- | --- | --- |
@@ -86,19 +87,24 @@ const reportResponse = await post("/report", request);
 - **Validation**: display `issues` in severity groups. `error` requires revision
   and re-upload (HTTP 422); `review` is visible scientific uncertainty, not an
   automatic approval or correction; `info` records normal interpretation.
-  Display `accepted_with_review` as "Validated with review notes", not "fully validated."
-  On a new upload, do not let a rejected import silently fall back to the previous dataset in the UI.
+  Display `accepted_with_review` as "Checked, with review notes", not "fully validated."
+  On a new upload, do not let a rejected import silently fall back to the previous dataset in the UI or service.
+  Value-equivalent reformats retain published attribution, but each distinct
+  normalised input text retains its own revision and row references. Actual changed
+  values are unverified, and review notes remain attached.
 - **Library**: `dataset.formulations` supplies characterised records; use
   `screening_runs` separately. Distinguish ordinary storage from centrifugation.
 - **Compare**: `comparability`, `warnings`, `composition_differences`,
   `longitudinal_comparisons`, `reference_outcomes`, `comparator_outcomes`.
   Deltas = comparator minus reference. Do not use a universal green stable badge.
-- **Report**: render `comparison`, `passing_history`, `decision_prompt`,
+- **Report**: render `comparison`, `passing_history`, `historical_context`, `decision_prompt`,
   `limitations`, `source`; any evidence link resolves through
   `report.evidence[ref.evidence_id]`, with `ref.fields` highlighting relevant
   raw fields. For the comparison screen use `dataset.evidence` similarly.
-  The report payload is portable JSON, not a PDF or a finished interface.
-  YA can render/print the report after integration. Preserve citations and warnings.
+  `historical_context` covers every characterised formulation with evidence. The
+  integrated report renders the selected pair, offers JSON and standalone HTML,
+  and provides source inspection. Preserve citations and warnings; no hosted
+  collaboration or PDF export is implemented.
 
 Example evidence shape (IDs below are schematic; use the actual returned IDs):
 ```json
@@ -130,8 +136,6 @@ Example evidence shape (IDs below are schematic; use the actual returned IDs):
 
 This contract is a starting point for agreement, not proof of lab-ready generalisation.
 
-### Integration update — 29 December
-The sibling React application now exercises this contract via a functional
-engineering preview (`frontend/src/fucopol/`). The report UI can export a
-standalone HTML report with linked source records as well as report JSON.
-This visual layer is temporary and should be aligned with YA's final designs.
+### Integration update — 1 January
+The React application (`frontend/src/fucopol/`) follows YA's supplied initial design
+and connects to this contract. See YA_INTEGRATION.md for screen mapping and scope.

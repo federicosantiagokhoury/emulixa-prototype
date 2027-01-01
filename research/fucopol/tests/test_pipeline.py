@@ -112,6 +112,29 @@ class PipelineTests(unittest.TestCase):
     def test_missing_column(self):
         f=self.files.copy(); f["formulations.csv"]=f["formulations.csv"].replace("emulsion_type,","",1)
         self.assertIn("columns",{i["code"] for i in ingest(f)["issues"]})
+    def test_equal_numeric_formatting(self):
+        f=change_file(self.files,"rheology.csv",lambda r:r[0].update(viscosity_pa_s="8.7200"))
+        r=ingest(f)
+        self.assertTrue(r["dataset"]["source_matches_bundled_transcription"])
+        self.assertNotEqual(r["dataset"]["revision_sha256"],self.d["revision_sha256"])
+        self.assertAlmostEqual(compare(r["dataset"],"D","A")["longitudinal_comparisons"][0]["metrics"]["viscosity_pa_s"]["difference"]["value"],-.03)
+        self.assertTrue(any(e["raw_fields"].get("viscosity_pa_s")=="8.7200" for e in r["raw_evidence"].values()))
+
+    def test_real_edit_retains_review(self):
+        f=change_file(self.files,"rheology.csv",lambda r:r[0].update(viscosity_pa_s="8.71"))
+        r=ingest(f)
+        self.assertFalse(r["dataset"]["source_matches_bundled_transcription"])
+        self.assertIsNone(r["dataset"]["source"])
+        self.assertTrue({"modified_source","temperature_ambiguous","replication_unknown"}.issubset({i["code"] for i in r["issues"]}))
+        self.assertIsNone(compare(r["dataset"],"D","A")["longitudinal_comparisons"][0]["metrics"]["viscosity_pa_s"]["difference"]["value"])
+        self.assertNotIn("3.25",report(r["dataset"],"D","F")["decision_prompt"]["text"])
+
+    def test_report_context_all_formulations(self):
+        for a,b in [("D","F"),("B","C")]:
+            p=report(self.d,a,b)
+            self.assertEqual({f["formulation_id"] for f in p["historical_context"]},set("ABCDEF"))
+            self.assertEqual({e["raw_fields"]["formulation_id"] for e in p["evidence"].values() if e["filename"]=="formulations.csv"},set("ABCDEF"))
+
     def test_bad_selection(self):
         for a,b in [("D","D"),("X","F")]:
             with self.assertRaises(ValueError): compare(self.d,a,b)
